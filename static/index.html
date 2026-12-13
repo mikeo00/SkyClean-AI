@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyClean · Image review</title>
+  <style>
+    :root { color-scheme: light; --ink:#202b3c; --muted:#778398; --line:#e4e9f0; --blue:#526ee8; --bg:#f5f7fb; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif }
+    header { height:68px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 max(24px,calc((100vw - 1120px)/2)); gap:12px }
+    .logo { width:34px;height:34px;border-radius:11px;background:#edf0ff;color:var(--blue);display:grid;place-items:center;font-size:19px }
+    header strong { font-size:16px; letter-spacing:-.3px } header small { color:var(--muted); margin-left:8px }
+    main { max-width:1120px; margin:48px auto; padding:0 24px }
+    .intro { display:flex;justify-content:space-between;align-items:end;margin-bottom:25px;gap:20px }
+    h1 { font-size:30px;line-height:1.2;letter-spacing:-1px;margin:0 0 8px }
+    .intro p { margin:0;color:var(--muted) }
+    .status { border:1px solid var(--line);border-radius:99px;background:#fff;padding:8px 12px;color:var(--muted);font-size:13px;white-space:nowrap }
+    .status:before { content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f2ad4b;margin-right:8px }
+    .status.ready:before { background:#46b881 }
+    .panel,.result { background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #202b3c08 }
+    .upload { padding:22px }
+    .drop { border:1.5px dashed #cbd3e1;border-radius:12px;min-height:164px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;transition:.18s;background:#fcfdff }
+    .drop.over { border-color:var(--blue);background:#f6f7ff }
+    .upload-icon { width:42px;height:42px;background:#eef1ff;color:var(--blue);border-radius:12px;margin:0 auto 10px;display:grid;place-items:center;font-size:21px }
+    .drop strong { display:block;font-size:15px }.drop p { margin:3px 0 0;color:var(--muted);font-size:13px }
+    input[type=file] { display:none }
+    .tools { display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:17px;flex-wrap:wrap }
+    .left-tools { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
+    select,button { font:inherit;border-radius:9px;padding:10px 13px;border:1px solid var(--line);background:#fff;color:var(--ink) }
+    select { min-width:160px;color:#596579 }
+    button { cursor:pointer;font-weight:600;transition:.15s }
+    button.primary { color:white;background:var(--blue);border-color:var(--blue);padding:10px 17px }
+    button.primary:hover { background:#405cdb } button:disabled { opacity:.55;cursor:wait }
+    .browse { color:var(--blue);font-weight:600;cursor:pointer }
+    #chosen { font-size:13px;color:var(--muted) }
+    .section-head { margin:31px 0 14px;display:flex;align-items:center;justify-content:space-between }
+    .section-head h2 { font-size:17px;margin:0;letter-spacing:-.3px }.section-head span { color:var(--muted);font-size:13px }
+    #results { display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px }
+    .empty { grid-column:1/-1;border:1px dashed #d8deea;border-radius:13px;background:#ffffff80;padding:30px;text-align:center;color:var(--muted);font-size:14px }
+    .result { overflow:hidden }.images { display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line) }.images figure { margin:0;background:#f2f4f8;position:relative;min-width:0 }.images img { width:100%;height:170px;display:block;object-fit:cover }.images figcaption { position:absolute;left:9px;top:9px;border-radius:6px;background:#fffE;padding:3px 7px;font-size:11px;color:#596579 }
+    .details { padding:15px 16px 16px }.file-name { color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px }
+    .prediction { display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:16px;text-transform:capitalize }.confidence { font-size:12px;color:var(--blue);font-weight:600;background:#f0f2ff;border-radius:99px;padding:4px 8px;text-transform:none }
+    .meta { color:#647187;font-size:13px;margin-top:9px }.meta span { text-transform:capitalize }.top { display:flex;gap:6px;flex-wrap:wrap;margin-top:11px }.chip { background:#f3f5f8;border-radius:6px;color:#687487;padding:4px 7px;font-size:11px;text-transform:capitalize }
+    .verdict { color:#9b6620;background:#fff7e8;border-radius:7px;padding:8px 10px;font-size:12px;margin-top:11px }
+    #message { color:#ad4d4d;font-size:13px;margin-top:12px;display:none }
+    @media(max-width:600px){ main{margin:30px auto;padding:0 15px}.intro{align-items:start;flex-direction:column}h1{font-size:26px}.upload{padding:14px}.tools{align-items:stretch}.tools button{width:100%}.left-tools{width:100%}.left-tools select{flex:1;min-width:0} }
+  </style>
+</head>
+<body>
+  <header><div class="logo">✦</div><div><strong>SkyClean</strong><small>Image review</small></div></header>
+  <main>
+    <div class="intro"><div><h1>Review your images</h1><p>Upload astronomy images to check their quality and predicted object labels.</p></div><div class="status" id="status">Checking model…</div></div>
+    <section class="panel upload">
+      <div class="drop" id="drop"><div><div class="upload-icon">↑</div><strong>Drop images here</strong><p>or <label class="browse" for="files">browse files</label> · JPG, PNG, WEBP, TIFF</p></div></div>
+      <input id="files" type="file" accept="image/*" multiple>
+      <div class="tools"><div class="left-tools"><select id="label"><option value="">Optional: supplied label</option><option>comet</option><option>galaxy</option><option>nebula</option><option>planet</option><option>star</option></select><span id="chosen">No images selected</span></div><button class="primary" id="analyze" disabled>Analyze images</button></div>
+      <div id="message"></div>
+    </section>
+    <div class="section-head"><h2>Results</h2><span id="count"></span></div>
+    <section id="results"><div class="empty">Your analyzed images will appear here.</div></section>
+  </main>
+  <script>
+    const input=document.querySelector('#files'), drop=document.querySelector('#drop'), chosen=document.querySelector('#chosen'), button=document.querySelector('#analyze'), results=document.querySelector('#results'), message=document.querySelector('#message');
+    let selected=[];
+    function setFiles(list){ selected=[...list].filter(f=>f.type.startsWith('image/')); chosen.textContent=selected.length?`${selected.length} image${selected.length===1?'':'s'} selected`:'No images selected'; button.disabled=!selected.length; }
+    input.addEventListener('change',()=>setFiles(input.files));
+    for(const event of ['dragenter','dragover']) drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('over')});
+    for(const event of ['dragleave','drop']) drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('over')});
+    drop.addEventListener('drop',e=>setFiles(e.dataTransfer.files));
+    const statusEl=document.querySelector('#status');
+    fetch('/api/status',{signal:AbortSignal.timeout(15000)})
+      .then(r=>{if(!r.ok)throw new Error(`Server returned ${r.status}`);return r.json()})
+      .then(s=>{
+        if(s.model_ready){statusEl.textContent='Model ready';statusEl.classList.add('ready');}
+        else {statusEl.textContent='Model unavailable';statusEl.title=s.message||'The trained model could not be loaded.';}
+        if(s.classes?.length){const select=document.querySelector('#label');select.innerHTML='<option value="">Optional: supplied label</option>'+s.classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');}
+      })
+      .catch(()=>{statusEl.textContent='App server unavailable';statusEl.title='Run: python -m uvicorn app:app --reload, then open http://127.0.0.1:8000';});
+    function card(r){ if(r.error)return `<article class="result"><div class="details"><div class="file-name">${esc(r.name)}</div><div class="verdict">${esc(r.error)}</div></div></article>`;
+      const chips=r.top3.map(x=>`<span class="chip">${esc(x.class)} ${Math.round(x.probability*100)}%</span>`).join('');
+      const verdict=r.verdict?`<div class="verdict">${esc(r.verdict)}${r.suggested?` · suggested: ${esc(r.suggested)}`:''}</div>`:'';
+      const damageNames={clean:'No damage found',blur:'Blur',noise:'Noise',mask:'Missing pixels / blocks',saltpepper:'Salt and pepper noise',motion:'Motion blur'};
+      const damageNotes={blur:r.severity==null?'Sharpened':`Blur width about ${Number(r.severity).toFixed(1)} px · sharpened`,noise:r.severity==null?'Denoised':`Noise level about ${Number(r.severity).toFixed(0)}/255 · denoised`,mask:'Missing areas filled in',saltpepper:'Outlier pixels replaced',motion:'Detected only · no repair applied'};
+      const note=damageNotes[r.damage];
+      const quality=`${damageNames[r.damage]||r.damage}${note?' · '+note:''}`;
+      return `<article class="result"><div class="images"><figure><img src="${r.preview}" alt="Uploaded ${esc(r.name)}"><figcaption>Original</figcaption></figure><figure><img src="${r.repaired}" alt="SkyClean result for ${esc(r.name)}"><figcaption>${r.damage==='motion'?'Preview (not repaired)':'SkyClean result'}</figcaption></figure></div><div class="details"><div class="file-name">${esc(r.name)}</div><div class="prediction">${esc(r.predicted)}<span class="confidence">${Math.round(r.confidence*100)}% sure</span></div><div class="meta">Image quality: <span>${esc(quality)}</span> · ${Math.round(r.damage_conf*100)}% sure</div><div class="top">${chips}</div>${verdict}</div></article>`; }
+    function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    button.addEventListener('click',async()=>{ if(!selected.length)return;button.disabled=true;button.textContent='Analyzing…';message.style.display='none';const data=new FormData();selected.forEach(f=>data.append('files',f));if(document.querySelector('#label').value)data.append('label',document.querySelector('#label').value);
+      try{const response=await fetch('/api/analyze',{method:'POST',body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.detail||payload.error||'The server could not analyze these images.');if(payload.error)throw new Error(payload.error);results.innerHTML=payload.results.map(card).join('');document.querySelector('#count').textContent=`${payload.results.length} image${payload.results.length===1?'':'s'}`;}
+      catch(e){message.textContent=e.message||'Something went wrong while analyzing the images.';message.style.display='block';}
+      finally{button.disabled=!selected.length;button.textContent='Analyze images';} });
+  </script>
+</body>
+</html>

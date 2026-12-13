@@ -1,0 +1,23 @@
+loaded cached features from features_cache.npz
+near-duplicates: 43 duplicate pairs, 41 groups, 83 of 2000 images involved, largest group 3
+auditing 2000 images with Random Forest (5-fold, nothing injected)...
+model agrees with the given label on 68.7% of images
+flagged 202 images (10.1%): the given label gets under 19% probability and the model prefers another class
+
+class       images  model agrees  flagged   share   most common suggestion
+comet          400           74%       28      7%   planet (16), galaxy (5), star (5)
+galaxy         400           61%       46     12%   nebula (18), planet (16), comet (7)
+nebula         400           78%       32      8%   galaxy (12), planet (10), star (8)
+planet         400           80%       33      8%   comet (12), star (12), galaxy (6)
+star           400           50%       63     16%   planet (25), nebula (23), galaxy (11)
+
+flagged images: given label (rows) -> what the model thinks (columns)
+              comet   galaxy   nebula   planet     star
+comet             0        5        2       16        5
+galaxy            7        0       18       16        5
+nebula            2       12        0       10        8
+planet           12        6        3        0       12
+star              4       11       23       25        0
+
+saved dataset_audit.csv (sorted most suspicious first; index = position in the npz file)
+saved audit_<class>.png - open them and count how many really are wrong

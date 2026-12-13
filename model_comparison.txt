@@ -1,0 +1,41 @@
+loaded cached features from features_cache.npz
+near-duplicates: 43 duplicate pairs, 41 groups, 83 of 2000 images involved, largest group 3
+seed 1/3  Decision Tree        acc 0.490  AUC 0.672  (2s)
+seed 1/3  Random Forest        acc 0.686  AUC 0.897  (9s)
+seed 1/3  Gradient Boosting    acc 0.696  AUC 0.889  (47s)
+seed 1/3  SVM (RBF)            acc 0.658  AUC 0.833  (7s)
+seed 1/3  PCA + SVM            acc 0.638  AUC 0.839  (8s)
+seed 1/3  Logistic Regression  acc 0.592  AUC 0.779  (2s)
+seed 1/3  MLP (small)          acc 0.586  AUC 0.813  (9s)
+seed 2/3  Decision Tree        acc 0.510  AUC 0.656  (2s)
+seed 2/3  Random Forest        acc 0.686  AUC 0.905  (17s)
+seed 2/3  Gradient Boosting    acc 0.710  AUC 0.892  (111s)
+seed 2/3  SVM (RBF)            acc 0.660  AUC 0.831  (11s)
+seed 2/3  PCA + SVM            acc 0.638  AUC 0.825  (5s)
+seed 2/3  Logistic Regression  acc 0.592  AUC 0.820  (1s)
+seed 2/3  MLP (small)          acc 0.590  AUC 0.839  (5s)
+seed 3/3  Decision Tree        acc 0.476  AUC 0.663  (3s)
+seed 3/3  Random Forest        acc 0.714  AUC 0.877  (19s)
+seed 3/3  Gradient Boosting    acc 0.726  AUC 0.871  (37s)
+seed 3/3  SVM (RBF)            acc 0.710  AUC 0.825  (8s)
+seed 3/3  PCA + SVM            acc 0.692  AUC 0.826  (8s)
+seed 3/3  Logistic Regression  acc 0.602  AUC 0.784  (2s)
+seed 3/3  MLP (small)          acc 0.620  AUC 0.793  (8s)
+
+====================================================================================================
+MODEL COMPARISON  (mean +/- std over 3 seeds, same features, same splits)
+label-error test: 20% of training labels flipped; precision = share of the top 5% flagged that were really flipped (chance = 0.20)
+====================================================================================================
+model                      test accuracy          macro-F1   error-finding AUC       precision  time/seed
+Gradient Boosting        0.711 +/- 0.012   0.710 +/- 0.012     0.884 +/- 0.010   0.88 +/- 0.02        65s
+Random Forest            0.695 +/- 0.013   0.694 +/- 0.013     0.893 +/- 0.011   0.89 +/- 0.03        15s
+SVM (RBF)                0.676 +/- 0.024   0.675 +/- 0.024     0.830 +/- 0.004   0.76 +/- 0.03         9s
+PCA + SVM                0.656 +/- 0.025   0.655 +/- 0.026     0.830 +/- 0.006   0.75 +/- 0.01         7s
+MLP (small)              0.599 +/- 0.015   0.600 +/- 0.015     0.815 +/- 0.019   0.68 +/- 0.05         8s
+Logistic Regression      0.595 +/- 0.005   0.595 +/- 0.005     0.795 +/- 0.018   0.65 +/- 0.03         2s
+Decision Tree            0.492 +/- 0.014   0.492 +/- 0.014     0.664 +/- 0.007   0.29 +/- 0.01         2s
+
+best test accuracy      : Gradient Boosting
+best at finding errors  : Random Forest
+-> to use a different model everywhere, set MODEL = "rf" at the top of main.py
+saved model_comparison.png
