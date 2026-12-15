@@ -1,2 +1,0 @@
-file,damage,damage_confidence,severity,predicted,confidence,given_label,p_given_label,verdict,suggested_label
-image.png,noise,1.000,19.66,star,0.517,nebula,0.117,label is probably WRONG,star
