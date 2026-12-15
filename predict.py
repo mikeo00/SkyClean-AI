@@ -24,11 +24,32 @@ from PIL import Image
 import main as sk
 
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
+MAX_SIDE = 1024
 
 
-def load_image(path, size):
-    # same resizing as when the training data was prepared
-    return np.asarray(Image.open(path).convert("RGB").resize((size, size)))
+def load_image(path, size=None, max_side=MAX_SIDE):
+    """Load RGB image, capping very large photos at max_side unless exact size is requested."""
+    im = Image.open(path).convert("RGB")
+    if size is not None:
+        return np.asarray(im.resize((size, size)))
+    if max_side and max(im.size) > max_side:
+        im.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    return np.asarray(im)
+
+
+def _quality_patches(img, size):
+    """Sample native 1:1 crops so resizing does not hide blur or noise."""
+    h, w = img.shape[:2]
+    if h < size or w < size or (h == size and w == size):
+        return [np.asarray(Image.fromarray(img).resize((size, size)))]
+    cy, cx = (h - size) // 2, (w - size) // 2
+    y1, x1 = min(h - size, h // 4), min(w - size, w // 4)
+    y2, x2 = max(0, 3 * h // 4 - size), max(0, 3 * w // 4 - size)
+    candidates = [img[y1:y1 + size, x1:x1 + size], img[y1:y1 + size, x2:x2 + size],
+                  img[y2:y2 + size, x1:x1 + size], img[y2:y2 + size, x2:x2 + size]]
+    active = [p for p in candidates if p.std() > 5.0]
+    active.sort(key=lambda p: p.std(), reverse=True)
+    return [img[cy:cy + size, cx:cx + size]] + active[:2]
 
 
 def audit(given, classes, proba, tau, fix_conf):
@@ -49,16 +70,17 @@ def audit(given, classes, proba, tau, fix_conf):
 
 
 def analyse(img, B, given=None):
-    q = np.array(sk.quality_features(img), np.float32)[None]
+    size = B["image_size"]
+    q = np.array([sk.quality_features(p) for p in _quality_patches(img, size)], np.float32)
     det = B["detector"]
-    dprob = det.predict_proba(q)[0]
+    dprob = det.predict_proba(q).mean(axis=0)
     damage = str(det.classes_[int(dprob.argmax())])
     severity, repaired = None, img
     if damage == "blur":
-        severity = float(B["reg_blur"].predict(q)[0])
+        severity = float(B["reg_blur"].predict(q).mean())
         repaired = sk.deblur(img, severity)
     elif damage == "noise":
-        severity = float(B["reg_noise"].predict(q)[0])
+        severity = float(B["reg_noise"].predict(q).mean())
         repaired = sk.denoise(img, severity)
     elif damage == "mask":
         repaired = sk.inpaint(img)
@@ -67,6 +89,8 @@ def analyse(img, B, given=None):
 
     # sharpening did not help classification in our tests, so blurry images are classified as they are
     seen = repaired if damage in ("noise", "mask", "saltpepper") else img
+    if seen.shape[:2] != (size, size):
+        seen = np.asarray(Image.fromarray(seen).resize((size, size)))
     proba = B["clf"].predict_proba(np.array(sk.features(seen), np.float32)[None])[0]
     classes = list(B["classes"])
     order = np.argsort(-proba)
@@ -148,7 +172,7 @@ def main():
         given = args.label
         if args.folder_labels:
             given = os.path.basename(os.path.dirname(f)).lower()
-        img = load_image(f, size)
+        img = load_image(f)
         r = analyse(img, B, given)
         if len(files) == 1:
             print(f"\n{f}")

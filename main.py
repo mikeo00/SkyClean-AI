@@ -289,7 +289,7 @@ def grouped_split(y, groups, seed, test_size):
 # GOAL 1: degradations, quality features, restoration
 # ============================================================================
 def degrade_blur(img, rng):
-    sigma = rng.uniform(1.5, 4.0)
+    sigma = rng.uniform(0.8, 4.0)
     out = ndi.gaussian_filter(img.astype(np.float32), sigma=(sigma, sigma, 0))
     return np.clip(out, 0, 255).astype(np.uint8), sigma
 
@@ -436,10 +436,17 @@ def _u8(a):
 
 
 def deblur(img, sigma=None):
-    """Unsharp masking. (Wiener and Richardson-Lucy deconvolution made these images worse.)"""
-    a = img.astype(np.float32) / 255.0
-    soft = ndi.gaussian_filter(a, sigma=(UNSHARP_RADIUS, UNSHARP_RADIUS, 0))
-    return _u8(np.clip(a + UNSHARP_AMOUNT * (a - soft), 0, 1))
+    """Reflect-padded Wiener deconvolution using estimated blur sigma."""
+    s = float(np.clip(2.0 if sigma is None else sigma, 0.5, 5.0))
+    k = min(int(2 * np.ceil(3 * s) + 1), 31)
+    ax = np.arange(k) - k // 2
+    g = np.exp(-ax ** 2 / (2 * s ** 2))
+    psf = np.outer(g, g)
+    psf /= psf.sum()
+    p = 20
+    a = np.pad(img.astype(np.float32) / 255.0, ((p, p), (p, p), (0, 0)), mode="reflect")
+    out = np.stack([restoration.wiener(a[..., c], psf, balance=0.03) for c in range(3)], -1)
+    return _u8(np.clip(out[p:-p, p:-p], 0, 1))
 
 
 def denoise(img, sigma):
@@ -474,6 +481,12 @@ def inpaint(img):
     mask = estimate_hole_mask(img)
     if not mask.any():
         return img
+    if max(img.shape[:2]) > 256:
+        try:
+            import cv2
+            return cv2.inpaint(img, mask.astype(np.uint8) * 255, 3, cv2.INPAINT_TELEA)
+        except ImportError:
+            pass
     return _u8(restoration.inpaint_biharmonic(img, mask, channel_axis=-1))
 
 
@@ -646,7 +659,7 @@ def report(R, n_seeds):
     print("\nConfusion matrix, seed 0 (rows = truth, cols = prediction):", KINDS)
     print(R[("g1", "confusion")])
     print("\nSeverity regressors (mean absolute error):")
-    print(f"  blur width  (true range 1.5-4.0 px) : {ms(R[('g1', 'mae_blur')])}")
+    print(f"  blur width  (true range 0.8-4.0 px) : {ms(R[('g1', 'mae_blur')])}")
     print(f"  noise level (true range 10-35)      : {ms(R[('g1', 'mae_noise')])}")
     print("\nRestoration quality vs the original (higher is better):")
     print(f"  {'problem':>8} | {'PSNR before':>17} -> {'PSNR after':>17} | {'SSIM before':>17} -> {'SSIM after':>17}")

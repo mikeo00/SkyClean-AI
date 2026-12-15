@@ -60,7 +60,8 @@ async def analyze_images(files: list[UploadFile] = File(...), label: Optional[st
         try:
             raw = await upload.read()
             image = Image.open(io.BytesIO(raw)).convert("RGB")
-            image = image.resize((bundle["image_size"], bundle["image_size"]))
+            if max(image.size) > skyclean.MAX_SIDE:
+                image.thumbnail((skyclean.MAX_SIDE, skyclean.MAX_SIDE), Image.Resampling.LANCZOS)
             preview_buffer = io.BytesIO()
             image.save(preview_buffer, format="JPEG", quality=88)
             preview = base64.b64encode(preview_buffer.getvalue()).decode("ascii")
