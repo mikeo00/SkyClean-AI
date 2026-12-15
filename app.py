@@ -16,6 +16,11 @@ import predict as skyclean
 
 ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "skyclean.joblib"
+SAMPLES = {
+    "image_gauss_blur.jpg": "Blurred cluster",
+    "image.png": "Noisy starfield",
+    "clean.jpg": "Clean cluster",
+}
 app = FastAPI(title="SkyClean")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -48,15 +53,27 @@ def status():
         return {"model_ready": False, "message": f"Could not load the model: {exc}"}
 
 
+@app.get("/api/samples/{name}")
+def sample_image(name: str):
+    if name not in SAMPLES or not (ROOT / name).is_file():
+        raise HTTPException(status_code=404, detail="Sample not found")
+    return FileResponse(ROOT / name)
+
+
 @app.post("/api/analyze")
-async def analyze_images(files: list[UploadFile] = File(...), label: Optional[str] = Form(None)):
+async def analyze_images(
+    files: list[UploadFile] = File(...),
+    label: Optional[str] = Form(None),
+    labels: Optional[list[str]] = Form(None),
+):
     try:
         bundle = load_bundle(MODEL_PATH.stat().st_mtime_ns)
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"SkyClean model is unavailable: {exc}") from exc
     results = []
-    for upload in files:
+    for idx, upload in enumerate(files):
         name = Path(upload.filename or "image").name
+        file_label = (labels[idx] if labels and idx < len(labels) else label) or None
         try:
             raw = await upload.read()
             image = Image.open(io.BytesIO(raw)).convert("RGB")
@@ -66,7 +83,7 @@ async def analyze_images(files: list[UploadFile] = File(...), label: Optional[st
             image.save(preview_buffer, format="JPEG", quality=88)
             preview = base64.b64encode(preview_buffer.getvalue()).decode("ascii")
             image = np.asarray(image)
-            result = skyclean.analyse(image, bundle, label or None)
+            result = skyclean.analyse(image, bundle, file_label)
             repaired = Image.fromarray(np.asarray(np.clip(result["repaired"], 0, 255), dtype=np.uint8))
             buffer = io.BytesIO()
             repaired.save(buffer, format="JPEG", quality=88)

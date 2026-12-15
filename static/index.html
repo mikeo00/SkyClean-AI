@@ -4,92 +4,1242 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SkyClean · Image review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: light; --ink:#202b3c; --muted:#778398; --line:#e4e9f0; --blue:#526ee8; --bg:#f5f7fb; }
-    * { box-sizing:border-box }
-    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif }
-    header { height:68px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 max(24px,calc((100vw - 1120px)/2)); gap:12px }
-    .logo { width:34px;height:34px;border-radius:11px;background:#edf0ff;color:var(--blue);display:grid;place-items:center;font-size:19px }
-    header strong { font-size:16px; letter-spacing:-.3px } header small { color:var(--muted); margin-left:8px }
-    main { max-width:1120px; margin:48px auto; padding:0 24px }
-    .intro { display:flex;justify-content:space-between;align-items:end;margin-bottom:25px;gap:20px }
-    h1 { font-size:30px;line-height:1.2;letter-spacing:-1px;margin:0 0 8px }
-    .intro p { margin:0;color:var(--muted) }
-    .status { border:1px solid var(--line);border-radius:99px;background:#fff;padding:8px 12px;color:var(--muted);font-size:13px;white-space:nowrap }
-    .status:before { content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f2ad4b;margin-right:8px }
-    .status.ready:before { background:#46b881 }
-    .panel,.result { background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #202b3c08 }
-    .upload { padding:22px }
-    .drop { border:1.5px dashed #cbd3e1;border-radius:12px;min-height:164px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;transition:.18s;background:#fcfdff }
-    .drop.over { border-color:var(--blue);background:#f6f7ff }
-    .upload-icon { width:42px;height:42px;background:#eef1ff;color:var(--blue);border-radius:12px;margin:0 auto 10px;display:grid;place-items:center;font-size:21px }
-    .drop strong { display:block;font-size:15px }.drop p { margin:3px 0 0;color:var(--muted);font-size:13px }
-    input[type=file] { display:none }
-    .tools { display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:17px;flex-wrap:wrap }
-    .left-tools { display:flex;align-items:center;gap:10px;flex-wrap:wrap }
-    select,button { font:inherit;border-radius:9px;padding:10px 13px;border:1px solid var(--line);background:#fff;color:var(--ink) }
-    select { min-width:160px;color:#596579 }
-    button { cursor:pointer;font-weight:600;transition:.15s }
-    button.primary { color:white;background:var(--blue);border-color:var(--blue);padding:10px 17px }
-    button.primary:hover { background:#405cdb } button:disabled { opacity:.55;cursor:wait }
-    .browse { color:var(--blue);font-weight:600;cursor:pointer }
-    #chosen { font-size:13px;color:var(--muted) }
-    .section-head { margin:31px 0 14px;display:flex;align-items:center;justify-content:space-between }
-    .section-head h2 { font-size:17px;margin:0;letter-spacing:-.3px }.section-head span { color:var(--muted);font-size:13px }
-    #results { display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px }
-    .empty { grid-column:1/-1;border:1px dashed #d8deea;border-radius:13px;background:#ffffff80;padding:30px;text-align:center;color:var(--muted);font-size:14px }
-    .result { overflow:hidden }.images { display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line) }.images figure { margin:0;background:#f2f4f8;position:relative;min-width:0 }.images img { width:100%;height:170px;display:block;object-fit:cover }.images figcaption { position:absolute;left:9px;top:9px;border-radius:6px;background:#fffE;padding:3px 7px;font-size:11px;color:#596579 }
-    .details { padding:15px 16px 16px }.file-name { color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px }
-    .prediction { display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:16px;text-transform:capitalize }.confidence { font-size:12px;color:var(--blue);font-weight:600;background:#f0f2ff;border-radius:99px;padding:4px 8px;text-transform:none }
-    .meta { color:#647187;font-size:13px;margin-top:9px }.meta span { text-transform:capitalize }.top { display:flex;gap:6px;flex-wrap:wrap;margin-top:11px }.chip { background:#f3f5f8;border-radius:6px;color:#687487;padding:4px 7px;font-size:11px;text-transform:capitalize }
-    .verdict { color:#9b6620;background:#fff7e8;border-radius:7px;padding:8px 10px;font-size:12px;margin-top:11px }
-    #message { color:#ad4d4d;font-size:13px;margin-top:12px;display:none }
-    @media(max-width:600px){ main{margin:30px auto;padding:0 15px}.intro{align-items:start;flex-direction:column}h1{font-size:26px}.upload{padding:14px}.tools{align-items:stretch}.tools button{width:100%}.left-tools{width:100%}.left-tools select{flex:1;min-width:0} }
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --raised: #eceff4;
+      --ink: #111827;
+      --ink-2: #4b5565;
+      --muted: #6b7487;
+      --line: rgba(17, 24, 39, 0.09);
+      --line-strong: rgba(17, 24, 39, 0.16);
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --ok-line: rgba(22, 163, 74, 0.25);
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-line: rgba(180, 83, 9, 0.25);
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-line: rgba(220, 38, 38, 0.25);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 14px/1.5 "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top bar */
+    header {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0 24px;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+      padding-left: 12px;
+      border-left: 1px solid var(--line);
+      line-height: 1;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d97706;
+      flex-shrink: 0;
+    }
+
+    .status.ready .status-dot { background: var(--ok); }
+    .status.error .status-dot { background: var(--bad); }
+
+    /* Main container */
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    .page-head {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .page-head p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-2);
+    }
+
+    /* Cards & panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+
+    .drop {
+      border: 1.5px dashed var(--line-strong);
+      border-radius: 12px;
+      background: #fafbfd;
+      padding: 24px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .drop.over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .hero-art {
+      display: block;
+      width: 136px;
+      height: 136px;
+      margin: 0 auto 12px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .drop-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .drop-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .browse {
+      color: var(--accent);
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .browse:hover { color: var(--accent-hover); }
+
+    input[type="file"] { display: none; }
+
+    .samples {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .samples-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    /* Buttons & controls */
+    button, select {
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    button:hover:not(:disabled), select:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: rgba(17, 24, 39, 0.25);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.chip-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+      border-color: var(--line);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 500;
+      padding: 10px 18px;
+      font-size: 14px;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Queue list */
+    .queue {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .queue.visible { display: block; }
+
+    .queue-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .queue-row:first-child { border-top: 0; }
+
+    .queue-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .queue-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .queue-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-size {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .queue-label {
+      width: 144px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border-color: transparent;
+      color: var(--muted);
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      color: var(--bad);
+      background: var(--bad-bg);
+      border-color: transparent;
+    }
+
+    /* Toolbar */
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tools-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tools-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muted-mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-line);
+      color: var(--bad);
+    }
+
+    .alert.progress {
+      display: block;
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      color: var(--ink-2);
+    }
+
+    /* 3-step pipeline strip */
+    .steps {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-left: 1px solid var(--line);
+    }
+
+    .step:first-child { border-left: 0; }
+
+    .step-art {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .step-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Results header */
+    .section-head {
+      margin: 32px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    #results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 16px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Result card */
+    .result {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+
+    .viewer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--line);
+      gap: 8px;
+    }
+
+    .viewer-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .viewer-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--raised);
+      padding: 2px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      color: var(--ink-2);
+    }
+
+    .seg button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+    }
+
+    /* Split wipe viewer */
+    .compare-split {
+      position: relative;
+      height: 220px;
+      background: #0b0d14;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .compare-split img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .compare-split .after-layer {
+      clip-path: inset(0 0 0 var(--split, 50%));
+    }
+
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split, 50%);
+      width: 2px;
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateX(-1px);
+      pointer-events: none;
+    }
+
+    .split-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .split-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+    }
+
+    .img-tag {
+      position: absolute;
+      top: 8px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(17, 24, 39, 0.78);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .img-tag.left { left: 8px; }
+    .img-tag.right { right: 8px; }
+
+    /* Side-by-side viewer */
+    .compare-side {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .compare-side figure {
+      margin: 0;
+      position: relative;
+      height: 220px;
+      background: #0b0d14;
+    }
+
+    .compare-side img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .result.side-mode .compare-split { display: none; }
+    .result.side-mode .compare-side { display: grid; }
+
+    /* Details */
+    .details {
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .file-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pred-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pred-class {
+      font-size: 18px;
+      font-weight: 600;
+      text-transform: capitalize;
+      color: var(--ink);
+    }
+
+    .pred-conf {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quality-line {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .quality-line .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Probability bars */
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 68px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .bar-name {
+      text-transform: capitalize;
+      color: var(--ink-2);
+    }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 4px;
+      background: var(--raised);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+
+    .bar-row:not(:first-child) .bar-fill {
+      background: #94a3b8;
+    }
+
+    .bar-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Semantic verdict */
+    .verdict {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid transparent;
+    }
+
+    .verdict.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-line);
+      color: var(--ok);
+    }
+
+    .verdict.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-line);
+      color: var(--warn);
+    }
+
+    .verdict.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-line);
+      color: var(--bad);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .download-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .download-btn:hover {
+      background: var(--bg);
+      border-color: rgba(17, 24, 39, 0.25);
+    }
+
+    @media (max-width: 780px) {
+      .steps { grid-template-columns: 1fr; }
+      .step { border-left: 0; border-top: 1px solid var(--line); }
+      .step:first-child { border-top: 0; }
+    }
+
+    @media (max-width: 540px) {
+      main { padding: 24px 16px 48px; }
+      .panel { padding: 16px; }
+      .tools { align-items: stretch; }
+      .tools-right, button.primary { width: 100%; }
+      #results { grid-template-columns: 1fr; }
+      .queue-label { width: 112px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <header><div class="logo">✦</div><div><strong>SkyClean</strong><small>Image review</small></div></header>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="12" cy="12" r="7"></circle>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span class="brand-name">SkyClean</span>
+        <span class="brand-sub">Image review</span>
+      </div>
+      <div class="status" id="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Checking model</span>
+      </div>
+    </div>
+  </header>
+
   <main>
-    <div class="intro"><div><h1>Review your images</h1><p>Upload astronomy images to check their quality and predicted object labels.</p></div><div class="status" id="status">Checking model…</div></div>
-    <section class="panel upload">
-      <div class="drop" id="drop"><div><div class="upload-icon">↑</div><strong>Drop images here</strong><p>or <label class="browse" for="files">browse files</label> · JPG, PNG, WEBP, TIFF</p></div></div>
+    <div class="page-head">
+      <h1>Review astronomy images</h1>
+      <p>Check image damage, restore clarity, and verify object labels</p>
+    </div>
+
+    <section class="panel" aria-label="Upload and analyze images">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Drop astronomy images here or browse files">
+        <img class="hero-art" src="/static/art/upload-telescope.png" alt="Isometric astronomy refractor telescope and CCD camera">
+        <p class="drop-title">Drop astronomy images here or <span class="browse">browse files</span></p>
+        <p class="drop-sub">JPG, PNG, WEBP, TIFF</p>
+        <div class="samples">
+          <span class="samples-label">Try a sample</span>
+          <button type="button" class="chip-btn" data-sample="image_gauss_blur.jpg">Blurred cluster</button>
+          <button type="button" class="chip-btn" data-sample="image.png">Noisy starfield</button>
+          <button type="button" class="chip-btn" data-sample="clean.jpg">Clean cluster</button>
+        </div>
+      </div>
+
       <input id="files" type="file" accept="image/*" multiple>
-      <div class="tools"><div class="left-tools"><select id="label"><option value="">Optional: supplied label</option><option>comet</option><option>galaxy</option><option>nebula</option><option>planet</option><option>star</option></select><span id="chosen">No images selected</span></div><button class="primary" id="analyze" disabled>Analyze images</button></div>
-      <div id="message"></div>
+
+      <div class="queue" id="queue" aria-label="Queued images"></div>
+
+      <div class="tools">
+        <div class="tools-left">
+          <select id="batch-label" aria-label="Default supplied label for queued images">
+            <option value="">Optional: supplied label</option>
+            <option value="comet">comet</option>
+            <option value="galaxy">galaxy</option>
+            <option value="nebula">nebula</option>
+            <option value="planet">planet</option>
+            <option value="star">star</option>
+          </select>
+          <span class="muted-mono" id="chosen">0 files queued</span>
+        </div>
+        <div class="tools-right">
+          <button type="button" id="clear-btn" hidden>Clear</button>
+          <button type="button" class="primary" id="analyze" disabled>Analyze images</button>
+        </div>
+      </div>
+
+      <div class="alert" id="message" role="status" aria-live="polite"></div>
     </section>
-    <div class="section-head"><h2>Results</h2><span id="count"></span></div>
-    <section id="results"><div class="empty">Your analyzed images will appear here.</div></section>
+
+    <section class="steps" aria-label="Processing steps">
+      <div class="step">
+        <img class="step-art" src="/static/art/step-scan.png" alt="Optical inspection loupe">
+        <div>
+          <div class="step-title">1. Scan quality</div>
+          <div class="step-desc">Detects blur, Gaussian or salt-and-pepper noise, and missing blocks</div>
+        </div>
+      </div>
+      <div class="step">
+        <img class="step-art" src="/static/art/step-repair.png" alt="Optical filter wheel and sensor">
+        <div>
+          <div class="step-title">2. Repair damage</div>
+          <div class="step-desc">Applies Wiener deblurring, NLM denoising, or inpainting</div>
+        </div>
+      </div>
+      <div class="step">
+        <img class="step-art" src="/static/art/step-audit.png" alt="Observatory dome">
+        <div>
+          <div class="step-title">3. Classify and audit</div>
+          <div class="step-desc">Predicts object class and flags mismatched supplied labels</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div class="section-title">
+        <h2>Results</h2>
+        <span class="muted-mono" id="count"></span>
+      </div>
+      <button type="button" id="clear-results-btn" hidden>Clear results</button>
+    </div>
+    <section id="results" aria-live="polite">
+      <div class="empty">Analyzed images and before/after comparisons appear here</div>
+    </section>
   </main>
+
   <script>
-    const input=document.querySelector('#files'), drop=document.querySelector('#drop'), chosen=document.querySelector('#chosen'), button=document.querySelector('#analyze'), results=document.querySelector('#results'), message=document.querySelector('#message');
-    let selected=[];
-    function setFiles(list){ selected=[...list].filter(f=>f.type.startsWith('image/')); chosen.textContent=selected.length?`${selected.length} image${selected.length===1?'':'s'} selected`:'No images selected'; button.disabled=!selected.length; }
-    input.addEventListener('change',()=>setFiles(input.files));
-    for(const event of ['dragenter','dragover']) drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('over')});
-    for(const event of ['dragleave','drop']) drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('over')});
-    drop.addEventListener('drop',e=>setFiles(e.dataTransfer.files));
-    const statusEl=document.querySelector('#status');
-    fetch('/api/status',{signal:AbortSignal.timeout(15000)})
-      .then(r=>{if(!r.ok)throw new Error(`Server returned ${r.status}`);return r.json()})
-      .then(s=>{
-        if(s.model_ready){statusEl.textContent='Model ready';statusEl.classList.add('ready');}
-        else {statusEl.textContent='Model unavailable';statusEl.title=s.message||'The trained model could not be loaded.';}
-        if(s.classes?.length){const select=document.querySelector('#label');select.innerHTML='<option value="">Optional: supplied label</option>'+s.classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');}
+    const input = document.querySelector('#files');
+    const drop = document.querySelector('#drop');
+    const queueEl = document.querySelector('#queue');
+    const chosenEl = document.querySelector('#chosen');
+    const clearBtn = document.querySelector('#clear-btn');
+    const analyzeBtn = document.querySelector('#analyze');
+    const batchLabel = document.querySelector('#batch-label');
+    const resultsEl = document.querySelector('#results');
+    const countEl = document.querySelector('#count');
+    const clearResultsBtn = document.querySelector('#clear-results-btn');
+    const messageEl = document.querySelector('#message');
+    const statusEl = document.querySelector('#status');
+    const statusText = document.querySelector('#status-text');
+
+    let classes = ['comet', 'galaxy', 'nebula', 'planet', 'star'];
+    let queue = []; // { file, thumbUrl, label }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function setAlert(text, kind) {
+      messageEl.textContent = text || '';
+      messageEl.className = text ? `alert ${kind}` : 'alert';
+    }
+
+    function renderQueue() {
+      chosenEl.textContent = `${queue.length} file${queue.length === 1 ? '' : 's'} queued`;
+      analyzeBtn.disabled = queue.length === 0;
+      clearBtn.hidden = queue.length === 0;
+      if (!queue.length) {
+        queueEl.classList.remove('visible');
+        queueEl.innerHTML = '';
+        return;
+      }
+      queueEl.classList.add('visible');
+      const opts = '<option value="">No label</option>' +
+        classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      queueEl.innerHTML = queue.map((item, idx) => `
+        <div class="queue-row">
+          <img class="queue-thumb" src="${item.thumbUrl}" alt="">
+          <div class="queue-meta">
+            <div class="queue-name">${esc(item.file.name)}</div>
+            <div class="queue-size">${formatBytes(item.file.size)}</div>
+          </div>
+          <select class="queue-label" data-idx="${idx}" aria-label="Supplied label for ${esc(item.file.name)}">${opts}</select>
+          <button type="button" class="icon-btn" data-remove="${idx}" aria-label="Remove ${esc(item.file.name)}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+
+      queueEl.querySelectorAll('.queue-label').forEach(sel => {
+        const i = Number(sel.dataset.idx);
+        sel.value = queue[i].label;
+        sel.addEventListener('change', () => { queue[i].label = sel.value; });
+      });
+      queueEl.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.remove);
+          URL.revokeObjectURL(queue[i].thumbUrl);
+          queue.splice(i, 1);
+          renderQueue();
+        });
+      });
+    }
+
+    function addFiles(fileList) {
+      const valid = [...fileList].filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp|tiff?|bmp)$/i.test(f.name));
+      for (const file of valid) {
+        queue.push({ file, thumbUrl: URL.createObjectURL(file), label: batchLabel.value });
+      }
+      setAlert('', '');
+      renderQueue();
+    }
+
+    batchLabel.addEventListener('change', () => {
+      for (const item of queue) item.label = batchLabel.value;
+      renderQueue();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      for (const item of queue) URL.revokeObjectURL(item.thumbUrl);
+      queue = [];
+      input.value = '';
+      setAlert('', '');
+      renderQueue();
+    });
+
+    input.addEventListener('change', () => {
+      addFiles(input.files);
+      input.value = '';
+    });
+
+    for (const ev of ['dragenter', 'dragover']) {
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); });
+    }
+    for (const ev of ['dragleave', 'drop']) {
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); });
+    }
+    drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+    drop.addEventListener('click', e => {
+      if (e.target.closest('.samples')) return;
+      input.click();
+    });
+    drop.addEventListener('keydown', e => {
+      if (e.target !== drop) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        input.click();
+      }
+    });
+
+    document.querySelectorAll('[data-sample]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const name = btn.dataset.sample;
+        btn.disabled = true;
+        try {
+          const resp = await fetch(`/api/samples/${encodeURIComponent(name)}`);
+          if (!resp.ok) throw new Error('Sample unavailable');
+          const blob = await resp.blob();
+          const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+          addFiles([file]);
+        } catch (err) {
+          setAlert(err.message || 'Could not load sample image', 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    fetch('/api/status', { signal: AbortSignal.timeout(10000) })
+      .then(r => { if (!r.ok) throw new Error(`Server returned ${r.status}`); return r.json(); })
+      .then(s => {
+        if (s.model_ready) {
+          statusText.textContent = 'Model ready';
+          statusEl.classList.add('ready');
+        } else {
+          statusText.textContent = 'Model unavailable';
+          statusEl.classList.add('error');
+          statusEl.title = s.message || 'Run python train_final.py';
+        }
+        if (s.classes?.length) {
+          classes = s.classes;
+          batchLabel.innerHTML = '<option value="">Optional: supplied label</option>' +
+            classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+          renderQueue();
+        }
       })
-      .catch(()=>{statusEl.textContent='App server unavailable';statusEl.title='Run: python -m uvicorn app:app --reload, then open http://127.0.0.1:8000';});
-    function card(r){ if(r.error)return `<article class="result"><div class="details"><div class="file-name">${esc(r.name)}</div><div class="verdict">${esc(r.error)}</div></div></article>`;
-      const chips=r.top3.map(x=>`<span class="chip">${esc(x.class)} ${Math.round(x.probability*100)}%</span>`).join('');
-      const verdict=r.verdict?`<div class="verdict">${esc(r.verdict)}${r.suggested?` · suggested: ${esc(r.suggested)}`:''}</div>`:'';
-      const damageNames={clean:'No damage found',blur:'Blur',noise:'Noise',mask:'Missing pixels / blocks',saltpepper:'Salt and pepper noise',motion:'Motion blur'};
-      const damageNotes={blur:r.severity==null?'Sharpened':`Blur width about ${Number(r.severity).toFixed(1)} px · sharpened`,noise:r.severity==null?'Denoised':`Noise level about ${Number(r.severity).toFixed(0)}/255 · denoised`,mask:'Missing areas filled in',saltpepper:'Outlier pixels replaced',motion:'Detected only · no repair applied'};
-      const note=damageNotes[r.damage];
-      const quality=`${damageNames[r.damage]||r.damage}${note?' · '+note:''}`;
-      return `<article class="result"><div class="images"><figure><img src="${r.preview}" alt="Uploaded ${esc(r.name)}"><figcaption>Original</figcaption></figure><figure><img src="${r.repaired}" alt="SkyClean result for ${esc(r.name)}"><figcaption>${r.damage==='motion'?'Preview (not repaired)':'SkyClean result'}</figcaption></figure></div><div class="details"><div class="file-name">${esc(r.name)}</div><div class="prediction">${esc(r.predicted)}<span class="confidence">${Math.round(r.confidence*100)}% sure</span></div><div class="meta">Image quality: <span>${esc(quality)}</span> · ${Math.round(r.damage_conf*100)}% sure</div><div class="top">${chips}</div>${verdict}</div></article>`; }
-    function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-    button.addEventListener('click',async()=>{ if(!selected.length)return;button.disabled=true;button.textContent='Analyzing…';message.style.display='none';const data=new FormData();selected.forEach(f=>data.append('files',f));if(document.querySelector('#label').value)data.append('label',document.querySelector('#label').value);
-      try{const response=await fetch('/api/analyze',{method:'POST',body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.detail||payload.error||'The server could not analyze these images.');if(payload.error)throw new Error(payload.error);results.innerHTML=payload.results.map(card).join('');document.querySelector('#count').textContent=`${payload.results.length} image${payload.results.length===1?'':'s'}`;}
-      catch(e){message.textContent=e.message||'Something went wrong while analyzing the images.';message.style.display='block';}
-      finally{button.disabled=!selected.length;button.textContent='Analyze images';} });
+      .catch(() => {
+        statusText.textContent = 'Server offline';
+        statusEl.classList.add('error');
+      });
+
+    function verdictStyle(verdict) {
+      if (!verdict) return { cls: '', icon: '' };
+      if (verdict.includes('CORRECT')) {
+        return {
+          cls: 'ok',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>'
+        };
+      }
+      if (verdict.includes('WRONG') || verdict.includes('UNKNOWN')) {
+        return {
+          cls: 'bad',
+          icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>'
+        };
+      }
+      return {
+        cls: 'warn',
+        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>'
+      };
+    }
+
+    const binIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"></path></svg>';
+
+    function updateResultsMeta() {
+      const n = resultsEl.querySelectorAll('.result').length;
+      countEl.textContent = n ? `${n} image${n === 1 ? '' : 's'}` : '';
+      clearResultsBtn.hidden = n === 0;
+      if (!n) {
+        resultsEl.innerHTML = '<div class="empty">Analyzed images and before/after comparisons appear here</div>';
+      }
+    }
+
+    clearResultsBtn.addEventListener('click', () => {
+      resultsEl.innerHTML = '';
+      updateResultsMeta();
+    });
+
+    function card(r) {
+      if (r.error) {
+        return `<article class="result"><div class="viewer-bar"><span class="viewer-hint">Error</span><button type="button" class="icon-btn" data-delete-card aria-label="Delete result" title="Delete result">${binIcon}</button></div><div class="details"><div class="file-name">${esc(r.name)}</div><div class="verdict bad">${esc(r.error)}</div></div></article>`;
+      }
+      const dmgNames = {
+        clean: 'No damage', blur: 'Blur', noise: 'Gaussian noise',
+        mask: 'Missing pixels', saltpepper: 'Salt and pepper', motion: 'Motion blur'
+      };
+      const dmgNotes = {
+        blur: r.severity == null ? 'Sharpened' : `${Number(r.severity).toFixed(1)} px · Sharpened`,
+        noise: r.severity == null ? 'Denoised' : `${Number(r.severity).toFixed(0)}/255 · Denoised`,
+        mask: 'Filled in',
+        saltpepper: 'Outliers replaced',
+        motion: 'Detected only'
+      };
+      const modified = r.damage !== 'clean' && r.damage !== 'motion';
+      const rightLabel = modified ? 'After' : 'Unchanged';
+      const note = dmgNotes[r.damage];
+      const qualityHtml = `${esc(dmgNames[r.damage] || r.damage)}${note ? ` · <span class="mono">${esc(note)}</span>` : ''} · <span class="mono">${Math.round(r.damage_conf * 100)}% sure</span>`;
+
+      const bars = r.top3.map(x => {
+        const pct = Math.round(x.probability * 100);
+        return `
+          <div class="bar-row">
+            <span class="bar-name">${esc(x.class)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span class="bar-val">${pct}%</span>
+          </div>`;
+      }).join('');
+
+      let verdictHtml = '';
+      if (r.verdict) {
+        const vs = verdictStyle(r.verdict);
+        const sug = r.suggested ? ` · Suggest: ${esc(r.suggested)}` : '';
+        verdictHtml = `<div class="verdict ${vs.cls}">${vs.icon}<span>${esc(r.verdict)}${sug}</span></div>`;
+      }
+
+      const stem = esc(r.name.replace(/\.[^.]+$/, ''));
+      return `
+        <article class="result" style="--split:50%">
+          <div class="viewer-bar">
+            <span class="viewer-hint">${modified ? 'Drag divider to compare' : 'No repair needed'}</span>
+            <div class="viewer-controls">
+              <div class="seg" role="group" aria-label="Comparison view mode">
+                <button type="button" class="active" data-view="split">Split</button>
+                <button type="button" data-view="side">Side by side</button>
+              </div>
+              <button type="button" class="icon-btn" data-delete-card aria-label="Delete result for ${esc(r.name)}" title="Delete result">${binIcon}</button>
+            </div>
+          </div>
+          <div class="compare-split">
+            <img src="${r.preview}" alt="Original ${esc(r.name)}">
+            <img class="after-layer" src="${r.repaired}" alt="SkyClean result for ${esc(r.name)}">
+            <div class="split-divider" aria-hidden="true">
+              <div class="split-knob">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path>
+                </svg>
+              </div>
+            </div>
+            <span class="img-tag left">Before</span>
+            <span class="img-tag right">${rightLabel}</span>
+            <input class="split-range" type="range" min="0" max="100" value="50" aria-label="Before and after comparison split for ${esc(r.name)}">
+          </div>
+          <div class="compare-side">
+            <figure><img src="${r.preview}" alt="Original ${esc(r.name)}"><span class="img-tag left">Before</span></figure>
+            <figure><img src="${r.repaired}" alt="SkyClean result for ${esc(r.name)}"><span class="img-tag left">${rightLabel}</span></figure>
+          </div>
+          <div class="details">
+            <div class="file-name" title="${esc(r.name)}">${esc(r.name)}</div>
+            <div class="pred-row">
+              <span class="pred-class">${esc(r.predicted)}</span>
+              <span class="pred-conf">${Math.round(r.confidence * 100)}% sure</span>
+            </div>
+            <div class="quality-line">${qualityHtml}</div>
+            <div class="bars">${bars}</div>
+            ${verdictHtml}
+            <div class="card-actions">
+              <a class="download-btn" href="${r.repaired}" download="${stem}_skyclean.jpg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                </svg>
+                Download repaired
+              </a>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function wireCardEvents() {
+      resultsEl.querySelectorAll('.result').forEach(el => {
+        const range = el.querySelector('.split-range');
+        if (range) {
+          range.addEventListener('input', () => {
+            el.style.setProperty('--split', `${range.value}%`);
+          });
+        }
+        el.querySelectorAll('[data-view]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const side = btn.dataset.view === 'side';
+            el.classList.toggle('side-mode', side);
+            el.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+          });
+        });
+        const del = el.querySelector('[data-delete-card]');
+        if (del) {
+          del.addEventListener('click', () => {
+            el.remove();
+            updateResultsMeta();
+          });
+        }
+      });
+    }
+
+    analyzeBtn.addEventListener('click', async () => {
+      if (!queue.length) return;
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = 'Analyzing...';
+      setAlert(`Analyzing ${queue.length} image${queue.length === 1 ? '' : 's'} — scanning quality, repairing, and classifying`, 'progress');
+
+      const data = new FormData();
+      for (const item of queue) {
+        data.append('files', item.file);
+        data.append('labels', item.label || '');
+      }
+      try {
+        const response = await fetch('/api/analyze', { method: 'POST', body: data });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.detail || payload.error || 'Could not analyze these images');
+        resultsEl.innerHTML = payload.results.map(card).join('');
+        wireCardEvents();
+        updateResultsMeta();
+        setAlert('', '');
+      } catch (err) {
+        setAlert(err.message || 'Something went wrong while analyzing the images', 'error');
+      } finally {
+        analyzeBtn.disabled = queue.length === 0;
+        analyzeBtn.textContent = 'Analyze images';
+      }
+    });
   </script>
 </body>
 </html>
